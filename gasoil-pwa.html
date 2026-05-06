@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Pedidos">
+<meta name="theme-color" content="#0a0a0a">
+<title>⛽ Pedidos Gasoil</title>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "Pedidos Gasoil",
+  short_name: "Pedidos",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#0a0a0a",
+  theme_color: "#0a0a0a",
+  orientation: "portrait",
+  icons: [{ src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230a0a0a'/><text y='.9em' font-size='85'>⛽</text></svg>", sizes: "192x192", type: "image/svg+xml" }]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestUrl = URL.createObjectURL(blob);
+document.write('<link rel="manifest" href="' + manifestUrl + '">');
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0a0a0a;
+  --s1: #111111;
+  --s2: #1a1a1a;
+  --s3: #242424;
+  --amber: #F5A623;
+  --amber-dim: #a06c10;
+  --amber-glow: rgba(245,166,35,0.2);
+  --green: #2ECC71;
+  --red: #E74C3C;
+  --blue: #3B82F6;
+  --text: #F0EDE8;
+  --muted: #666;
+  --dim: #333;
+  --border: #222;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+html, body {
+  height: 100%; width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* ══ SCREENS ══ */
+.screen {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bot);
+}
+.screen.show { display: flex; }
+
+/* ════════════════════════════════
+   SCREEN 0 — INSTALL / SPLASH
+   ════════════════════════════════ */
+#s-splash {
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 40px 32px;
+  background: var(--bg);
+}
+.splash-icon { font-size: 72px; line-height: 1; }
+.splash-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 42px;
+  letter-spacing: 4px;
+  color: var(--amber);
+  text-align: center;
+  line-height: 1;
+}
+.splash-sub {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.8;
+}
+.install-steps {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  width: 100%;
+}
+.install-step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+}
+.install-step:last-child { border-bottom: none; }
+.step-num {
+  background: var(--amber);
+  color: #000;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.btn-splash {
+  width: 100%;
+  background: var(--amber);
+  border: none;
+  color: #000;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 3px;
+  padding: 20px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+/* ════════════════════════════════
+   SCREEN 1 — DECISIÓN
+   ════════════════════════════════ */
+#s-decision {
+  justify-content: space-between;
+  padding: 20px 20px 24px;
+}
+.decision-top {
+  text-align: center;
+  padding-top: 16px;
+}
+.decision-label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.decision-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px;
+  letter-spacing: 4px;
+  color: var(--amber);
+  line-height: 1;
+}
+.decision-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+}
+.decision-caller {
+  background: var(--s1);
+  border: 1px solid var(--dim);
+  border-radius: 12px;
+  padding: 18px 20px;
+  text-align: center;
+}
+.caller-label { font-size: 10px; letter-spacing: 2px; color: var(--muted); margin-bottom: 4px; }
+.caller-icon { font-size: 36px; }
+.caller-tip { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+.caller-tip b { color: var(--amber); }
+
+.decision-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.btn-record {
+  width: 100%;
+  background: var(--green);
+  border: none;
+  color: #000;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 3px;
+  padding: 28px 20px;
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: transform 0.1s;
+  box-shadow: 0 8px 32px rgba(46,204,113,0.25);
+}
+.btn-record:active { transform: scale(0.97); }
+.btn-record .btn-icon { font-size: 32px; }
+
+.btn-skip {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 3px;
+  padding: 20px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-skip:active { background: var(--s3); }
+
+.btn-dashboard-sm {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--dim);
+  color: var(--dim);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  letter-spacing: 2px;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-dashboard-sm:active { color: var(--muted); border-color: var(--muted); }
+
+/* ════════════════════════════════
+   SCREEN 2 — GRABANDO
+   ════════════════════════════════ */
+#s-recording {
+  align-items: stretch;
+  padding: 20px;
+  gap: 16px;
+}
+.rec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rec-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--red);
+}
+.rec-dot {
+  width: 10px; height: 10px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.rec-timer {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.transcript-box {
+  flex: 1;
+  background: var(--s1);
+  border: 1px solid var(--dim);
+  border-radius: 12px;
+  padding: 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  min-height: 180px;
+  max-height: 320px;
+}
+.transcript-placeholder {
+  color: var(--dim);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  line-height: 1.8;
+  text-align: center;
+  padding: 30px 0;
+}
+.transcript-placeholder .placeholder-icon { font-size: 36px; margin-bottom: 10px; opacity: 0.4; }
+#transcriptText {
+  font-size: 15px;
+  color: var(--text);
+  line-height: 1.8;
+  letter-spacing: 0.3px;
+}
+
+.speakerphone-hint {
+  background: rgba(245,166,35,0.08);
+  border: 1px solid var(--amber-dim);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--amber);
+  text-align: center;
+  letter-spacing: 0.5px;
+  line-height: 1.6;
+}
+
+.btn-stop {
+  width: 100%;
+  background: var(--red);
+  border: none;
+  color: #fff;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 30px;
+  letter-spacing: 4px;
+  padding: 28px;
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-shadow: 0 8px 32px rgba(231,76,60,0.3);
+  transition: transform 0.1s;
+}
+.btn-stop:active { transform: scale(0.97); }
+.btn-stop .btn-icon { font-size: 28px; }
+
+/* ════════════════════════════════
+   SCREEN 3 — PROCESANDO
+   ════════════════════════════════ */
+#s-processing {
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 40px;
+}
+.proc-spinner {
+  width: 72px; height: 72px;
+  border: 3px solid var(--dim);
+  border-top-color: var(--amber);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.proc-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 3px;
+  color: var(--amber);
+  text-align: center;
+}
+.proc-sub {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.8;
+}
+
+/* ════════════════════════════════
+   SCREEN 4 — CONFIRMAR PEDIDO
+   ════════════════════════════════ */
+#s-confirm {
+  padding: 20px;
+  gap: 14px;
+}
+.confirm-header {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+.confirm-card {
+  background: var(--s1);
+  border: 1px solid var(--dim);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.confirm-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.confirm-field:last-child { border-bottom: none; }
+.field-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+.field-body { flex: 1; min-width: 0; }
+.field-label { font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-bottom: 2px; }
+.field-val {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  background: none;
+  border: none;
+  width: 100%;
+  outline: none;
+  font-family: 'DM Mono', monospace;
+  padding: 0;
+}
+.field-val.big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  color: var(--amber);
+  letter-spacing: 2px;
+}
+input.field-val { -webkit-appearance: none; }
+
+.confirm-transcript {
+  background: var(--s1);
+  border: 1px dashed var(--dim);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 11px;
+  color: var(--muted);
+  max-height: 80px;
+  overflow-y: auto;
+  line-height: 1.7;
+}
+.confirm-transcript-label { font-size: 9px; letter-spacing: 2px; color: var(--dim); margin-bottom: 6px; }
+
+.confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+.btn-save {
+  width: 100%;
+  background: var(--amber);
+  border: none;
+  color: #000;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 3px;
+  padding: 24px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.btn-save:active { transform: scale(0.97); }
+.btn-discard {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  padding: 16px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.no-order-msg {
+  background: var(--s2);
+  border: 1px solid var(--dim);
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.8;
+}
+.no-order-msg b { color: var(--amber); }
+
+/* ════════════════════════════════
+   SCREEN 5 — DASHBOARD
+   ════════════════════════════════ */
+#s-dashboard {
+  padding: 0;
+  flex-direction: column;
+}
+.dash-header {
+  background: var(--s1);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.dash-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: var(--amber);
+}
+.btn-back {
+  background: var(--s2);
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.dash-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.dash-stat {
+  background: var(--s1);
+  padding: 14px 10px;
+  text-align: center;
+}
+.dash-stat-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--amber);
+  letter-spacing: 1px;
+  line-height: 1;
+}
+.dash-stat-lbl {
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.dash-filters {
+  display: flex;
+  gap: 0;
+  background: var(--s1);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.dash-filter {
+  flex: 1;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.dash-filter.active {
+  color: var(--amber);
+  border-bottom-color: var(--amber);
+}
+
+.dash-list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.order-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  animation: fadeUp 0.3s ease;
+}
+.order-card.done { border-left-color: var(--green); opacity: 0.65; }
+@keyframes fadeUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+
+.order-info { flex: 1; min-width: 0; }
+.order-client {
+  font-size: 14px; font-weight: 500;
+  color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.order-meta {
+  font-size: 11px; color: var(--muted);
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.order-notes {
+  font-size: 11px; color: var(--muted);
+  margin-top: 5px; font-style: italic;
+  line-height: 1.5;
+}
+.order-litros {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  color: var(--amber);
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-align: right;
+}
+.order-litros small { font-size: 11px; color: var(--muted); }
+.order-right { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+.order-btns { display:flex; gap:6px; }
+.o-btn {
+  background: var(--s2);
+  border: 1px solid var(--dim);
+  border-radius: 6px;
+  width: 32px; height: 32px;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items:center; justify-content:center;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.o-btn.done-btn { color: var(--green); border-color: var(--green); }
+.o-btn:active { transform: scale(0.93); }
+
+.dash-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--dim);
+}
+.dash-empty .empty-icon { font-size: 48px; opacity:0.3; margin-bottom:12px; }
+.dash-empty p { font-size: 12px; letter-spacing: 1px; line-height: 2; }
+
+.dash-export {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  background: var(--s1);
+  border-top: 1px solid var(--border);
+}
+.btn-export {
+  width:100%;
+  background: transparent;
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  letter-spacing: 2px;
+  padding: 13px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* ════ STATUS BADGE ════ */
+.status-badge {
+  font-size: 9px; font-weight: 500;
+  letter-spacing: 1px; padding: 2px 7px;
+  border-radius: 8px; display: inline-block;
+}
+.status-badge.pend { background: rgba(245,166,35,0.15); color: var(--amber); }
+.status-badge.done { background: rgba(46,204,113,0.15); color: var(--green); }
+
+/* ════ TOAST ════ */
+#toast {
+  position: fixed; top: 60px; left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: var(--green); color: #000;
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 2px; font-size: 14px;
+  padding: 10px 22px; border-radius: 20px;
+  opacity: 0; transition: all 0.3s;
+  z-index: 999; pointer-events: none;
+  white-space: nowrap;
+}
+#toast.show { opacity:1; transform: translateX(-50%) translateY(0); }
+
+/* scrollbar */
+::-webkit-scrollbar { width:2px; }
+::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div id="root">
+
+  <!-- TOAST -->
+  <div id="toast">✓ GUARDADO</div>
+
+  <!-- ════ S0: SPLASH / INSTRUCCIONES ════ -->
+  <div class="screen show" id="s-splash">
+    <div class="splash-icon">⛽</div>
+    <div class="splash-title">PEDIDOS<br>GASOIL</div>
+    <div class="splash-sub">App para registrar pedidos mientras conduces<br>Instálala en tu pantalla de inicio</div>
+    <div class="install-steps">
+      <div class="install-step">
+        <div class="step-num">1</div>
+        <span>Pulsa <b>Compartir</b> en Safari (o menú Chrome)</span>
+      </div>
+      <div class="install-step">
+        <div class="step-num">2</div>
+        <span>Elige <b>"Añadir a pantalla de inicio"</b></span>
+      </div>
+      <div class="install-step">
+        <div class="step-num">3</div>
+        <span>Abre siempre desde el icono ⛽ en tu inicio</span>
+      </div>
+    </div>
+    <button class="btn-splash" onclick="goTo('s-decision')">CONTINUAR →</button>
+  </div>
+
+  <!-- ════ S1: DECISIÓN ════ -->
+  <div class="screen" id="s-decision">
+    <div class="decision-top">
+      <div class="decision-label">ENTRA UNA LLAMADA</div>
+      <div class="decision-title">¿GRABAR<br>LLAMADA?</div>
+      <div class="decision-sub">Pulsa GRABAR antes de descolgar</div>
+    </div>
+
+    <div class="decision-caller">
+      <div class="caller-label">CLIENTE</div>
+      <div class="caller-icon">📞</div>
+      <div class="caller-tip">
+        Pon el altavoz al descolgar.<br>
+        La app transcribirá la conversación y<br>
+        <b>extraerá el pedido automáticamente.</b>
+      </div>
+    </div>
+
+    <div class="decision-buttons">
+      <button class="btn-record" onclick="startRecording()">
+        <span class="btn-icon">🔴</span> GRABAR LLAMADA
+      </button>
+      <button class="btn-skip" onclick="goTo('s-decision')">
+        ✕ NO GRABAR / OMITIR
+      </button>
+      <button class="btn-dashboard-sm" onclick="goTo('s-dashboard')">
+        📋 VER PEDIDOS DEL DÍA
+      </button>
+    </div>
+  </div>
+
+  <!-- ════ S2: GRABANDO ════ -->
+  <div class="screen" id="s-recording">
+    <div class="rec-header">
+      <div class="rec-badge">
+        <div class="rec-dot"></div>
+        GRABANDO
+      </div>
+      <div class="rec-timer" id="recTimer">0:00</div>
+    </div>
+
+    <div class="transcript-box">
+      <div class="transcript-placeholder" id="transcriptPlaceholder">
+        <div class="placeholder-icon">🎙</div>
+        <div>Habla con el cliente en <b>altavoz</b>.<br>El texto aparecerá aquí…</div>
+      </div>
+      <div id="transcriptText"></div>
+    </div>
+
+    <div class="speakerphone-hint">
+      📢 Activa el <b>altavoz</b> para que el micrófono capte la conversación
+    </div>
+
+    <button class="btn-stop" onclick="stopRecording()">
+      <span class="btn-icon">⬛</span> COLGAR Y GUARDAR
+    </button>
+  </div>
+
+  <!-- ════ S3: PROCESANDO ════ -->
+  <div class="screen" id="s-processing">
+    <div class="proc-spinner"></div>
+    <div class="proc-title">ANALIZANDO<br>LLAMADA</div>
+    <div class="proc-sub">Claude está extrayendo<br>los datos del pedido…</div>
+  </div>
+
+  <!-- ════ S4: CONFIRMAR ════ -->
+  <div class="screen" id="s-confirm">
+    <div class="confirm-header">✓ PEDIDO DETECTADO — CONFIRMA</div>
+
+    <div class="confirm-card">
+      <div class="confirm-field">
+        <div class="field-icon">👤</div>
+        <div class="field-body">
+          <div class="field-label">CLIENTE</div>
+          <input class="field-val" id="cf-cliente" type="text" placeholder="Nombre o empresa…">
+        </div>
+      </div>
+      <div class="confirm-field">
+        <div class="field-icon">⛽</div>
+        <div class="field-body">
+          <div class="field-label">LITROS</div>
+          <input class="field-val big" id="cf-litros" type="number" placeholder="0">
+        </div>
+      </div>
+      <div class="confirm-field">
+        <div class="field-icon">🪣</div>
+        <div class="field-body">
+          <div class="field-label">PRODUCTO</div>
+          <select class="field-val" id="cf-producto" style="font-size:14px">
+            <option value="Gasoil A">Gasoil A (agrícola)</option>
+            <option value="Gasoil B">Gasoil B (bonificado)</option>
+            <option value="Gasoil C">Gasoil C (calefacción)</option>
+            <option value="Diésel">Diésel (automoción)</option>
+            <option value="Sin especificar">Sin especificar</option>
+          </select>
+        </div>
+      </div>
+      <div class="confirm-field">
+        <div class="field-icon">📝</div>
+        <div class="field-body">
+          <div class="field-label">NOTAS / DIRECCIÓN</div>
+          <input class="field-val" id="cf-notas" type="text" placeholder="Opcional…">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="confirm-transcript-label">TRANSCRIPCIÓN</div>
+      <div class="confirm-transcript" id="cf-transcript"></div>
+    </div>
+
+    <div id="noOrderMsg" class="no-order-msg" style="display:none">
+      ⚠ No se detectó un pedido claro en la llamada.<br>
+      Puedes <b>rellenar los datos manualmente</b> o descartar.
+    </div>
+
+    <div class="confirm-actions">
+      <button class="btn-save" onclick="saveOrder()">✓ GUARDAR PEDIDO</button>
+      <button class="btn-discard" onclick="goTo('s-decision')">✕ DESCARTAR</button>
+    </div>
+  </div>
+
+  <!-- ════ S5: DASHBOARD ════ -->
+  <div class="screen" id="s-dashboard">
+    <div class="dash-header">
+      <div class="dash-title">⛽ PEDIDOS HOY</div>
+      <button class="btn-back" onclick="goTo('s-decision')">← VOLVER</button>
+    </div>
+
+    <div class="dash-stats">
+      <div class="dash-stat">
+        <div class="dash-stat-val" id="ds-total">0</div>
+        <div class="dash-stat-lbl">PEDIDOS</div>
+      </div>
+      <div class="dash-stat">
+        <div class="dash-stat-val" id="ds-litros">0</div>
+        <div class="dash-stat-lbl">LITROS</div>
+      </div>
+      <div class="dash-stat">
+        <div class="dash-stat-val" id="ds-pend">0</div>
+        <div class="dash-stat-lbl">PENDIENTES</div>
+      </div>
+    </div>
+
+    <div class="dash-filters">
+      <button class="dash-filter active" data-f="all" onclick="setFilter(this,'all')">TODOS</button>
+      <button class="dash-filter" data-f="pend" onclick="setFilter(this,'pend')">PENDIENTES</button>
+      <button class="dash-filter" data-f="done" onclick="setFilter(this,'done')">ENTREGADOS</button>
+    </div>
+
+    <div class="dash-list" id="dashList"></div>
+
+    <div class="dash-export">
+      <button class="btn-export" onclick="exportTxt()">↓ EXPORTAR LISTA TXT</button>
+    </div>
+  </div>
+
+</div><!-- /root -->
+
+<script>
+// ══ STATE ══════════════════════════
+let orders = [];
+let currentFilter = 'all';
+let recognition = null;
+let isListening = false;
+let fullTranscript = '';
+let timerInterval = null;
+let recSeconds = 0;
+const STORAGE_KEY = 'gasoil_v2';
+
+// ══ NAVIGATION ══════════════════════
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
+  document.getElementById(id).classList.add('show');
+  if (id === 's-dashboard') renderDashboard();
+}
+
+// ══ STORAGE ═════════════════════════
+async function load() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY);
+    if (r && r.value) orders = JSON.parse(r.value);
+  } catch { orders = []; }
+}
+async function save() {
+  try { await window.storage.set(STORAGE_KEY, JSON.stringify(orders)); } catch {}
+}
+
+// ══ TIMER ════════════════════════════
+function startTimer() {
+  recSeconds = 0;
+  timerInterval = setInterval(() => {
+    recSeconds++;
+    const m = Math.floor(recSeconds/60);
+    const s = String(recSeconds%60).padStart(2,'0');
+    document.getElementById('recTimer').textContent = `${m}:${s}`;
+  }, 1000);
+}
+function stopTimer() { clearInterval(timerInterval); }
+
+// ══ SPEECH RECOGNITION ═══════════════
+function startRecording() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    alert('Tu navegador no soporta reconocimiento de voz.\nUsa Chrome o Safari en iOS.');
+    return;
+  }
+
+  fullTranscript = '';
+  document.getElementById('transcriptText').textContent = '';
+  document.getElementById('transcriptPlaceholder').style.display = 'flex';
+  document.getElementById('transcriptPlaceholder').style.flexDirection = 'column';
+  document.getElementById('transcriptPlaceholder').style.alignItems = 'center';
+
+  recognition = new SR();
+  recognition.lang = 'es-ES';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  let finalTranscript = '';
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) { finalTranscript += t + ' '; }
+      else { interim = t; }
+    }
+    fullTranscript = finalTranscript;
+    const display = (finalTranscript + interim).trim();
+    if (display) {
+      document.getElementById('transcriptPlaceholder').style.display = 'none';
+      document.getElementById('transcriptText').textContent = display;
+      // auto-scroll
+      const box = document.querySelector('.transcript-box');
+      box.scrollTop = box.scrollHeight;
+    }
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error !== 'no-speech') console.warn('Speech error:', e.error);
+  };
+
+  recognition.onend = () => {
+    // Restart if still in recording screen
+    if (isListening && document.getElementById('s-recording').classList.contains('show')) {
+      recognition.start();
+    }
+  };
+
+  recognition.start();
+  isListening = true;
+  startTimer();
+  goTo('s-recording');
+}
+
+function stopRecording() {
+  isListening = false;
+  if (recognition) { try { recognition.stop(); } catch {} }
+  stopTimer();
+
+  const transcript = fullTranscript.trim() ||
+    document.getElementById('transcriptText').textContent.trim();
+
+  if (!transcript) {
+    // No transcript — go to confirm with empty fields
+    fillConfirmForm({}, '');
+    goTo('s-confirm');
+    return;
+  }
+
+  goTo('s-processing');
+  extractWithClaude(transcript);
+}
+
+// ══ CLAUDE API ════════════════════════
+async function extractWithClaude(transcript) {
+  const prompt = `Eres un asistente que extrae datos de pedidos de gasoil a partir de una transcripción de llamada telefónica.
+
+Transcripción de la llamada:
+"${transcript}"
+
+Extrae los datos del pedido y devuelve SOLO un JSON válido con esta estructura exacta (sin texto extra, sin markdown):
+{
+  "cliente": "nombre o empresa del cliente, o vacío si no se menciona",
+  "litros": número entero o null si no se menciona,
+  "producto": "Gasoil A" | "Gasoil B" | "Gasoil C" | "Diésel" | "Sin especificar",
+  "notas": "dirección u otras notas relevantes, o vacío"
+}
+
+Si no hay datos claros de pedido, devuelve los campos vacíos/null. No inventes datos.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 200,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content?.[0]?.text || '{}';
+    let parsed = {};
+    try { parsed = JSON.parse(raw.replace(/```json|```/g,'').trim()); } catch {}
+    fillConfirmForm(parsed, transcript);
+    goTo('s-confirm');
+  } catch (err) {
+    // Fallback: try basic parsing
+    const parsed = basicParse(transcript);
+    fillConfirmForm(parsed, transcript);
+    goTo('s-confirm');
+  }
+}
+
+function basicParse(text) {
+  const t = text.toLowerCase();
+  let litros = null;
+  const numWords = {
+    'quinientos':500,'mil':1000,'mil quinientos':1500,'dos mil':2000,
+    'dos mil quinientos':2500,'tres mil':3000,'cuatro mil':4000,'cinco mil':5000
+  };
+  for (const [w,v] of Object.entries(numWords)) {
+    if (t.includes(w)) { litros = v; break; }
+  }
+  if (!litros) {
+    const m = t.match(/(\d[\d.]*)\s*(litros?|l\b)/i);
+    if (m) litros = parseInt(m[1].replace(/\./g,''));
+  }
+  return { cliente: '', litros, producto: 'Sin especificar', notas: '' };
+}
+
+// ══ CONFIRM FORM ══════════════════════
+function fillConfirmForm(data, transcript) {
+  document.getElementById('cf-cliente').value = data.cliente || '';
+  document.getElementById('cf-litros').value = data.litros || '';
+  document.getElementById('cf-notas').value = data.notas || '';
+  document.getElementById('cf-transcript').textContent = transcript || '(sin transcripción)';
+
+  const sel = document.getElementById('cf-producto');
+  if (data.producto) {
+    for (let o of sel.options) { if (o.value === data.producto) { o.selected = true; break; } }
+  }
+
+  const noOrder = !data.cliente && !data.litros;
+  document.getElementById('noOrderMsg').style.display = noOrder ? 'block' : 'none';
+}
+
+// ══ SAVE ORDER ════════════════════════
+function saveOrder() {
+  const cliente = document.getElementById('cf-cliente').value.trim();
+  const litros = parseInt(document.getElementById('cf-litros').value);
+  const producto = document.getElementById('cf-producto').value;
+  const notas = document.getElementById('cf-notas').value.trim();
+  const transcript = document.getElementById('cf-transcript').textContent;
+
+  if (!cliente) {
+    document.getElementById('cf-cliente').focus();
+    document.getElementById('cf-cliente').style.borderBottom = '2px solid var(--red)';
+    return;
+  }
+  if (!litros || litros < 1) {
+    document.getElementById('cf-litros').focus();
+    document.getElementById('cf-litros').style.borderBottom = '2px solid var(--red)';
+    return;
+  }
+
+  const now = new Date();
+  orders.unshift({
+    id: Date.now(),
+    cliente, litros, producto, notas, transcript,
+    hora: now.toTimeString().slice(0,5),
+    fecha: now.toISOString().slice(0,10),
+    done: false
+  });
+  save();
+  showToast('✓ PEDIDO GUARDADO');
+  goTo('s-decision');
+}
+
+// ══ DASHBOARD ═════════════════════════
+function today() { return new Date().toISOString().slice(0,10); }
+
+function setFilter(btn, f) {
+  document.querySelectorAll('.dash-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = f;
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const td = today();
+  const todayOrders = orders.filter(o => o.fecha === td);
+  const totalL = todayOrders.reduce((s,o) => s+o.litros, 0);
+  const pend = todayOrders.filter(o => !o.done).length;
+
+  document.getElementById('ds-total').textContent = todayOrders.length;
+  document.getElementById('ds-litros').textContent =
+    totalL >= 1000 ? (totalL/1000).toFixed(1).replace('.',',')+'k' : totalL;
+  document.getElementById('ds-pend').textContent = pend;
+
+  const filtered = todayOrders.filter(o => {
+    if (currentFilter === 'pend') return !o.done;
+    if (currentFilter === 'done') return o.done;
+    return true;
+  });
+
+  const list = document.getElementById('dashList');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="dash-empty">
+      <div class="empty-icon">📭</div>
+      <p>Sin pedidos ${currentFilter==='all'?'hoy':currentFilter==='pend'?'pendientes':'entregados'}</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(o => `
+    <div class="order-card ${o.done?'done':''}" id="oc-${o.id}">
+      <div class="order-info">
+        <div class="order-client">${esc(o.cliente)}</div>
+        <div class="order-meta">
+          <span>🕐 ${o.hora}</span>
+          <span>🪣 ${o.producto}</span>
+          <span class="status-badge ${o.done?'done':'pend'}">${o.done?'ENTREGADO':'PENDIENTE'}</span>
+        </div>
+        ${o.notas ? `<div class="order-notes">📝 ${esc(o.notas)}</div>` : ''}
+      </div>
+      <div class="order-right">
+        <div class="order-litros">${o.litros.toLocaleString('es')}<br><small>litros</small></div>
+        <div class="order-btns">
+          <button class="o-btn ${o.done?'done-btn':''}" onclick="toggleDone(${o.id})" title="${o.done?'Pendiente':'Entregado'}">
+            ${o.done?'✓':'○'}
+          </button>
+          <button class="o-btn" onclick="delOrder(${o.id})" title="Eliminar" style="color:var(--red)">🗑</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleDone(id) {
+  const o = orders.find(o => o.id === id);
+  if (o) { o.done = !o.done; save(); renderDashboard(); }
+}
+function delOrder(id) {
+  orders = orders.filter(o => o.id !== id);
+  save(); renderDashboard();
+}
+
+// ══ EXPORT ════════════════════════════
+function exportTxt() {
+  const td = today();
+  const list = orders.filter(o => o.fecha === td);
+  if (!list.length) { showToast('Sin pedidos hoy', 'var(--muted)'); return; }
+  const now = new Date();
+  let txt = `PEDIDOS GASOIL — ${now.toLocaleDateString('es')}\n${'='.repeat(36)}\n\n`;
+  list.forEach((o,i) => {
+    txt += `${i+1}. ${o.cliente.toUpperCase()}\n`;
+    txt += `   ${o.litros.toLocaleString('es')} L — ${o.producto}\n`;
+    txt += `   Hora: ${o.hora}  |  ${o.done?'✓ Entregado':'○ Pendiente'}\n`;
+    if (o.notas) txt += `   Notas: ${o.notas}\n`;
+    txt += '\n';
+  });
+  const tot = list.reduce((s,o)=>s+o.litros,0);
+  txt += `${'─'.repeat(36)}\nTOTAL: ${list.length} pedidos — ${tot.toLocaleString('es')} L`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+  a.download = `pedidos-${td}.txt`;
+  a.click();
+  showToast('↓ EXPORTADO');
+}
+
+// ══ UTILS ═════════════════════════════
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function showToast(msg, bg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = bg || 'var(--green)';
+  t.style.color = bg ? '#fff' : '#000';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ══ INIT ══════════════════════════════
+load();
+
+// Si la app se abre desde pantalla de inicio (standalone), salta el splash
+if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+  goTo('s-decision');
+}
+</script>
+</body>
+</html>
